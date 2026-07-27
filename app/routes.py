@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from app import db
 from app.models import Page
 from app.schemas import PageCreateRequest, PageUpdateRequest
+from app.search import search_pages
 
 pages_bp = Blueprint("pages", __name__, url_prefix="/api/pages")
 
@@ -117,3 +118,38 @@ def delete_page(page_id):
     db.session.commit()
 
     return jsonify({"message": "Page deleted"}), 200
+
+
+@pages_bp.route("/search", methods=["GET"])
+def search():
+    query = request.args.get("query", default=None, type=str)
+    start_date = request.args.get("start_date", default=None, type=str)
+    end_date = request.args.get("end_date", default=None, type=str)
+    domain = request.args.get("domain", default=None, type=str)
+    topics = request.args.get("topics", default=None, type=str)
+    limit = request.args.get("limit", default=50, type=int)
+    offset = request.args.get("offset", default=0, type=int)
+
+    # Validate limit and offset
+    limit = min(max(1, limit), 1000)
+    offset = max(0, offset)
+
+    try:
+        results, total = search_pages(
+            query=query,
+            start_date=start_date,
+            end_date=end_date,
+            domain=domain,
+            topics=topics,
+            limit=limit,
+            offset=offset,
+        )
+
+        return jsonify({
+            "data": results,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+        }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400

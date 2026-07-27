@@ -20,7 +20,7 @@ def create_app(config_name: str = "development"):
     CORS(app)
 
     with app.app_context():
-        from app.models import Page
+        from app.models import Page  # noqa: F401
         db.create_all()
 
         from app.routes import pages_bp
