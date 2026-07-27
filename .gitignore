@@ -40,3 +40,4 @@ htmlcov/
 *.db
 *.sqlite
 *.sqlite3
+.mindlap/config.json

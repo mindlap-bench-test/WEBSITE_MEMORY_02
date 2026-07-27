@@ -40,3 +40,20 @@ class PageResponse(BaseModel):
     highlights: Optional[str]
     created_at: Optional[str]
     updated_at: Optional[str]
+
+
+class SearchRequest(BaseModel):
+    query: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    domain: Optional[str] = None
+    topics: Optional[str] = None
+    limit: int = 50
+    offset: int = 0
+
+
+class SearchResponse(BaseModel):
+    data: list[PageResponse]
+    total: int
+    limit: int
+    offset: int
